@@ -1,15 +1,25 @@
 # Wydania BRICKCORD – jak publikować i prompty naprawcze
 
-Repozytorium wydań: Test-commits-main/brickcord-releases. Zapis mają Kossaren i Jerrson-jarek.
-Aplikacje pobierają `latest/download/latest.json`. Wydanie jest podpisane kluczem wydań
-(klucz prywatny ma tylko Kamil). Bez klucza nie wypuszczaj aktualizacji – zrób PR do kodu,
-a Kamil wyda wersję.
+Repozytorium wydań: Test-commits-main/brickcord-releases. Aplikacje pobierają `latest/download/latest.json`.
 
-Publikacja (Kamil): zbuduj w C:\bcw\repo (clients/scripts/release.mjs), potem
-`gh release create vX.Y.Z <instalator> latest.json SUMY-SHA256.txt -R Test-commits-main/brickcord-releases`.
+## Wydania są automatyczne – nikt nie publikuje ręcznie
 
-Zasady dla wszystkich: pracuj na gałęzi od feat/ui-05-razem, PR do Test-commits-main/brickcord,
-nie zmieniaj adresu aktualizacji ani klucza publicznego, nie commituj kluczy ani haseł.
+Zrób zwykły PR do `feat/ui-05-razem` w Test-commits-main/brickcord. Resztę robi system:
+1. CI (`rust`, `straznik`, `klient`) sprawdza PR.
+2. `automerge.yml` scala PR zaufanego autora, gdy CI jest zielone dla dokładnego SHA, a gałąź jest aktualna.
+3. `wersja.yml` podbija numer wersji (patch) w trzech miejscach commitem `wydanie: X.Y.Z`.
+4. Prywatne repozytorium `brickcord-signing` (dostęp tylko Kamil) buduje, podpisuje, sprawdza podpis i sumę,
+   publikuje wydanie tutaj i sprawdza publiczne pobranie.
+
+Zasady dla wszystkich (AI i ludzi):
+- Nie uruchamiaj ręcznie workflow wydań, nie rób `gh release create`, nie przeciągaj instalatorów do tego repozytorium.
+  Wyjątek: most dla starego kanału (AGENTS.md, Z3), robi go tylko Jerrson-jarek.
+- Klucze, hasła i tokeny nie trafiają do żadnego repozytorium, czatu, commita ani logu. Sekrety są tylko w `brickcord-signing`.
+- Nie zmieniaj adresu aktualizacji (`plugins.updater.endpoints`) ani klucza publicznego (`pubkey`).
+- Pracuj na gałęzi od `feat/ui-05-razem`, PR do `feat/ui-05-razem` (domyślna gałąź). PR zmieniający `.github/`,
+  skrypty wydań albo `tauri.conf.json` scala właściciel. Etykieta `bez-automatu` wyłącza automatyczne scalanie.
+- Pełne zasady: `AGENTS.md` w Test-commits-main/brickcord.
+- Wydań w tym repozytorium nie edytuj i nie usuwaj; wystarczy uprawnienie odczytu.
 
 ## Prompt 1 – rdzeń odbiorcy rośnie o 18 MB z transmisją (#35)
 Przeczytaj issue #35 w Test-commits-main/brickcord. Znajdź w rdzeniu Rust miejsce, gdzie zakończony
